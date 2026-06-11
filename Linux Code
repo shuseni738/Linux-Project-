@@ -1,0 +1,334 @@
+#!/bin/bash
+
+#=============================================
+#IT 244 Final Project 
+#Linux Multiplayer Trivia Game
+#
+#Created by:
+#Raj Patel , Maaz Osman , Shahzaib Huseni
+#=============================================
+
+# File to store Contestant names
+CONTESTANTNAMES="contestant_names.txt"
+touch $CONTESTANTNAMES
+
+# File to store player scores
+SCOREFILE="scores.txt"
+touch $SCOREFILE
+
+# Initialize player scores
+PLAYER1SCORE=0
+PLAYER2SCORE=0
+
+PLAYER1=""
+PLAYER2=""
+
+# Default timer and difficulty
+TIME_LIMIT=20
+DIFFICULTYNAME="Easy"
+
+# A function to add contestants to the game
+CONTESTANTS () {
+	echo -e "Enter Player 1 name: \c" 
+	read -r PLAYER1
+	
+	echo -e "\nEnter Player 2 name: \c"
+	read -r PLAYER2
+
+	echo "$PLAYER1" > $CONTESTANTNAMES
+	echo "$PLAYER2" >> $CONTESTANTNAMES
+	
+	echo
+	echo "Contestants Added! Let the games begin!"
+	echo
+}
+
+# Displays game rules
+RULES () {
+	echo "=ニニニ=RULES=ニニニ="
+	echo -e "\n1. Each player takes turns answering."
+	echo -e "\n2. Correct answers earn you 1 point."
+	echo -e "\n3. The player with the highest score wins."
+	echo -e "\n4. Answers must be A, B, C, or D."
+	echo -e "\n5. Game is timmed based off difficulty"
+	echo
+}
+
+# Displays final scores and winner
+SCORE () {
+
+	FIRSTPLAYER=$(head -n 1 $CONTESTANTNAMES)
+        SECONDPLAYER=$(tail -n 1 $CONTESTANTNAMES)
+	
+	echo "==== FULL SCORES ====" 
+	echo -e "\n$FIRSTPLAYER score:$PLAYER1SCORE"
+	echo -e "\n$SECONDPLAYER score:$PLAYER2SCORE"
+
+	echo
+
+	if [ $PLAYER1SCORE -gt $PLAYER2SCORE ]
+	then 
+	echo "$FIRSTPLAYER wins the trivia game!"
+	elif [ $PLAYER2SCORE -gt $PLAYER1SCORE ]
+	then
+	echo "$SECONDPLAYER wins the trivia game!" 
+	else
+	echo "The game is a tie!"
+	
+	fi
+
+	echo $PLAYER1
+	echo $PLAYER2
+
+	echo "$FIRSTPLAYER - $PLAYER1SCORE" >> $SCOREFILE
+	echo "$SECONDPLAYER - $PLAYER2SCORE" >> $SCOREFILE
+
+	echo
+
+}
+
+# Lets player set a level
+DIFFICULTY () {
+
+    echo "==== CHOOSE DIFFICULTY ===="
+    echo "1. Easy"
+    echo "2. Medium"
+    echo "3. Hard"
+    echo
+
+    echo -n "Enter difficulty option: "
+    read LEVEL
+
+    case $LEVEL in
+
+    1)
+        TIME_LIMIT=20
+        DIFFICULTYNAME="Easy"
+        ;;
+
+    2)
+        TIME_LIMIT=12
+        DIFFICULTYNAME="Medium"
+        ;;
+
+    3)
+        TIME_LIMIT=7
+        DIFFICULTYNAME="Hard"
+        ;;
+
+    *)
+        TIME_LIMIT=20
+        DIFFICULTYNAME="Easy"
+        echo "Invalid option. Easy mode selected."
+        ;;
+    esac
+
+    echo
+    echo "Difficulty selected: $DIFFICULTYNAME"
+    echo "You have $TIME_LIMIT seconds for each answer."
+    echo
+}
+
+# Main travia gameplay function
+ASKQUESTION () {
+
+	QUESTION="$1"
+	A="$2"
+	B="$3"
+	C="$4"
+	D="$5"
+	CORRECT="$6"
+
+	echo "$QUESTION"
+	echo "A. $A"
+	echo "B. $B"
+	echo "C. $C"
+	echo "D. $D"
+	echo
+
+	printf "%s answer: " "$PLAYER1"
+	# Gives player limited time to answer 
+	read -t $TIME_LIMIT ANSWER1
+
+	if [ -z "$ANSWER1" ]
+	then
+    	   echo "$PLAYER1 ran out of time!"
+
+	else
+
+	case $ANSWER1 in
+	$CORRECT|${CORRECT,,})
+
+   	     echo "Correct!"
+	     # Adds 1 point for correct answer
+    	     PLAYER1SCORE=$((PLAYER1SCORE + 1))
+	     return
+    	     ;;
+
+	*)
+
+    	     echo "Wrong!"
+    	     ;;
+	esac
+
+	fi
+
+
+	printf "%s answer: " "$PLAYER2"
+	read -t $TIME_LIMIT ANSWER2    
+
+	if [ -z "$ANSWER2" ]
+	then
+    	   echo "$PLAYER2 ran out of time!"
+
+	else
+
+	case $ANSWER2 in
+	$CORRECT|${CORRECT,,})
+
+    	    echo "Correct!"
+    	    PLAYER2SCORE=$((PLAYER2SCORE + 1))
+    	    ;;
+	
+	*)
+
+   	     echo "Wrong!"
+    	     ;;
+ 	esac
+
+fi
+
+echo
+}
+
+# Triva Functions
+TRIVIA () {
+
+DIFFICULTY
+
+ASKQUESTION "1. What conmand shows the current directory?" "ls" "pwd" "mkdir" "rm" "B"
+ASKQUESTION "2. Which command lists files in Linux?" "ls" "pwd" "touch" "nano" "A"
+ASKQUESTION "3. Which symbol is used for comments in Bash?" "//" "<!-- -->" "#" "%%" "C" 
+ASKQUESTION "4. What command creates a new directory?" "mkdir" "rmdir" "cd" "clear" "A"
+ASKQUESTION "5. What conmand removes a file?" "rm" "pwd" "ls" "cat" "A"
+ASKQUESTION "6. What command displays text on the screen?" "read" "echo" "cat" "touch" "C"
+ASKQUESTION "7. What command lets the user type input?" "echo" "grep" "chmod" "exit" "A"
+ASKQUESTION "8. What command searches for text inside a file?" "grep" "echo" "mkdir" "pwd" "A"
+ASKQUESTION "9. When was the Declaration of Independence signed?" "1776" "1881" "1459" "1581" "A"   ASKQUESTION "10. What does the date command do?" "displays only the date" "displays the date of the day & time" "displays only the time" "displays nothing" "B"
+ASKQUESTION "11. Who created Linux?" "Micheal Abrash" "Ed Boon" "Linus Torvalds" "Eric Bina" "C"
+ASKQUESTION "12. What kind of professor is Bandjo at Umass Boston?" "IT" "Computer Science" "Accounting" "Actor" "A"
+
+SCORE
+
+echo -n "Do you want to play again? (y/n): "
+read PLAYAGAIN
+
+if [ "$PLAYAGAIN" = "y" ]
+then
+    TRIVIA
+else
+    echo "Returning to menu..."
+fi
+
+}
+
+# Searches Players
+SEARHCONTESTANT () {
+	echo 
+	echo "=== SEARCH CONTESTANT ==="
+	echo -n "Enter constant name to search:"
+	read SEARCHNAME
+
+	if grep -iq "$SEARCHNAME" $CONTESTANTNAMES
+	then
+		echo "Contestant found"
+		grep -i "$SEARCHNAME" $CONTESTANTNAMES
+	else
+		echo "Contestant not found."
+	fi
+
+	echo
+
+} 
+
+# Displays saved scores
+VIEWSCORES () {
+	echo 
+	echo "==== SAVED SCORES ==="
+
+	cat $SCOREFILE
+	
+	echo
+
+}
+
+# Displays Leaderboard
+LEADERBOARD () {
+	echo
+	echo "=== LEADERBOARD ==="
+
+	sort -t "-" -k2 -nr scores.txt
+
+	echo
+}
+# Main menu loop keeps the program running until user exits
+while true; do
+
+	echo "                     	   ==== MULTIPLAYER TRIVIA GAME! ===="
+	echo -e "\n1. Add Contestants
+	\n2. View Contestants
+	\n3. Rules
+	\n4. Play Trivia
+	\n5. Search Contestant
+	\n6. View Saved Scores
+	\n7. Leaderboard
+	\n8. Exit"
+
+	echo -n "Enter your option: "
+	read OPTION
+
+	echo	
+
+	case $OPTION in
+
+	1)
+	CONTESTANTS
+	;;
+
+	2)
+	echo "==== CONTESTANTS ===="
+	cat $CONTESTANTNAMES
+	;;
+
+	3)
+	RULES
+	;;
+
+	4)
+	TRIVIA
+	;;
+
+	5)
+	SEARHCONTESTANT
+	;;
+
+	6)
+	VIEWSCORES
+	;;
+
+	7)
+	LEADERBOARD
+	;;
+
+	8)
+	echo "Thanks for playing!"
+	exit
+	;;
+
+	*)
+	echo "INVALID OPTION!"
+	;;
+
+esac
+
+done
